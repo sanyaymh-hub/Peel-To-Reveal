@@ -32,7 +32,6 @@ h1,h2{font-weight:600;white-space:nowrap}
 .btn:hover{text-decoration:underline}
 .qr{margin:0;width:12.5cqw;text-align:center}.qr img{width:100%;display:block}
 .qr figcaption{color:var(--purple);font-size:2cqw;margin-top:.6cqw}
-@media (max-width:899px),(pointer:coarse){.qr{display:none}}
 #stk{touch-action:none;cursor:grab;z-index:5;outline-offset:4px}
 #stk:active{cursor:grabbing}
 #stk img,.fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -154,7 +153,7 @@ if(k<1)raf=requestAnimationFrame(st);else{if(to>=1)reveal();res()}};raf=requestA
 
 /* Reveal / reset */
 function reveal(){if(done)return;done=true;const kb=[stk,$('chip')].includes(document.activeElement);
-stk.inert=true;stk.hidden=true;$('rev').inert=false;$('chip').style.visibility='hidden';$('chip').inert=true;$('keep').hidden=false;
+stk.inert=true;stk.hidden=true;$('rev').inert=false;$('chip').inert=true;$('keep').hidden=false;
 say('Sticker peeled. The message is revealed: '+CONFIG.text.revealed.replace('\n',' ')+' A link to Outlive Chat is available.');
 if(kb)$('rev').focus({preventScroll:true})}
 function reset(quiet){run++;done=false;stk.hidden=false;stk.inert=false;$('rev').inert=true;$('chip').style.visibility='';$('chip').inert=false;$('keep').hidden=true;setP(P0);
