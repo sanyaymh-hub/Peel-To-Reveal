@@ -134,7 +134,7 @@ sticker:{src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAQNCAYAAAAFVoSl
 
 const $=id=>document.getElementById(id),a=Math.SQRT1_2,reduce=matchMedia('(prefers-reduced-motion:reduce)');
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=CONFIG.text[e.dataset.t]);
-['backLink','direct'].forEach(i=>$(i).href=CONFIG.url);$('chatBtn').href='https://sanyaymh-hub.github.io/Peel-To-Reveal/go/button/';
+$('direct').href=CONFIG.url;['chatBtn','backLink'].forEach(i=>$(i).href='https://sanyaymh-hub.github.io/Peel-To-Reveal/go/button/');
 const stk=$('stk'),vis=$('vis'),flap=$('flap'),fw=flap.parentNode,S=CONFIG.sticker,P0=.06;
 let P=P0,done=false,raf,run=0,flipped=false;
 [vis,flap,$('kimg')].forEach(e=>e.src=S.src);vis.alt=S.alt;
