@@ -16,8 +16,8 @@ html,body{height:100%;margin:0}
 body{background:var(--page);color:var(--ptext);font-family:var(--font)}
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:clamp(8px,2vw,20px);box-sizing:border-box}
 .stage{width:min(100%,1040px);perspective:1800px}
-.card{position:relative;aspect-ratio:7/4;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.4,.1,.2,1)}
-.card.flipped{transform:rotateY(180deg)}
+.card{position:relative;aspect-ratio:7/4;transform-style:preserve-3d;transform:rotateY(calc(var(--b,0deg) + var(--t,0deg)));transition:transform .85s cubic-bezier(.4,.1,.2,1)}
+.card.peek{transition-duration:.3s}
 .face{position:absolute;inset:0;background:var(--cream);border-radius:10px;overflow:hidden;container-type:size;
 backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--ink);box-shadow:0 0 0 1px rgba(46,74,64,.14),0 10px 30px rgba(46,74,64,.16)}
 .back{transform:rotateY(180deg)}
@@ -172,11 +172,22 @@ stk.onpointerup=stk.onpointercancel=()=>{if(!d)return;const m=d.m;d=null;if(m<6)
 new ResizeObserver(()=>setP(P)).observe(stk);
 
 /* Flip: peel state is kept */
-function flipTo(f){flipped=f;$('card').classList.toggle('flipped',f);
+function flipTo(f,dir){flipped=f;const tg=f?180:0;ang=dir?ang+dir*180:tg+360*Math.round((ang-tg)/360);lock=performance.now()+950;setZone(0,1);$('card').style.setProperty('--b',ang+'deg');
 $('flip').textContent=f?'Turn card back over':'Turn card over';$('flip').setAttribute('aria-pressed',f);
 $('front').inert=f;$('front').setAttribute('aria-hidden',f);$('back').inert=!f;$('back').setAttribute('aria-hidden',!f);
 $('exp').hidden=!f;$('hint').textContent=f?'What you write stays on this page. Saving a JPG or PDF includes it, and goes to your own device only.':''}
 $('flip').onclick=()=>{run++;flipTo(!flipped)};
+
+/* Hover near the left or right side of the card: it leans as if about to turn. Click or tap there to turn it. */
+let ang=0,zone=0,lock=0;
+const stage=document.querySelector('.stage'),isUI=t=>t&&t.closest&&t.closest('#stk,button,a,textarea,input,summary,details');
+const zoneAt=(x,y,t)=>{if(isUI(t))return 0;const r=stage.getBoundingClientRect();if(y<r.top||y>r.bottom)return 0;
+const e=r.width*.09,m=140;return x>=r.left-m&&x<=r.left+e?-1:x<=r.right+m&&x>=r.right-e?1:0};
+function setZone(z,force){if(z===zone||(z&&!force&&performance.now()<lock))return;zone=z;const c=$('card');c.classList.toggle('peek',!!z);
+c.style.setProperty('--t',z&&!reduce.matches?z*9+'deg':'0deg');document.documentElement.style.cursor=z?'pointer':''}
+document.addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||d)return;setZone(zoneAt(e.clientX,e.clientY,e.target))});
+document.documentElement.addEventListener('mouseleave',()=>setZone(0,1));
+document.addEventListener('click',e=>{const z=zoneAt(e.clientX,e.clientY,e.target);if(!z||String(getSelection()))return;run++;flipTo(!flipped,z)});
 
 
 /* Play: peel, show the message, flip to the back */
